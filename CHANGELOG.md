@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.5] - 2026-11-30
+
+### Fixed
+
+- With Filament 5.12.1, when someone else deleted a place (or the record behind it) while you had one of its record action windows open, pressing the button closed the window without telling you anything. It now says "This item no longer exists. Someone else may have deleted it." again, closes the window and reloads the plan.
+- With Filament 5.12.1, when the floor sits on a resource page whose model is the booking model and the resource has a create page, pressing Book did nothing (Filament gave the action the create page's URL and no longer opens a window for it). Booking always opens its window now.
+- Booking a place whose booking source has no fields (`->schema([])`) failed with a server error when you pressed Book in its window. It now books the place for the chosen time.
+
 ## [1.10.4] - 2026-11-28
 
 ### Fixed
