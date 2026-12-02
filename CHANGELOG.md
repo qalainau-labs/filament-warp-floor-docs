@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-03
+
+### Added
+
+Five booking policies for offices, parking and shared rooms. Every one is off until you call it: floors that do not use them look and behave exactly as before (same HTML, same payload, same states). One new table, `warp_floor_releases`, is added for assigned places — run `php artisan migrate` after updating.
+
+- **Booking rules** — `bookingRules(maxPerDay:, maxPerWeek:, maxDaysAhead:, cancelUntilHoursBefore:, exemptWhen:)` on the floor or on an element type limits how many bookings one person may hold per day and per week, how far ahead they may book and until when they may cancel. The booking form, booking several places, the basket, repeat bookings and the place picker all refuse with the reason ("You can have 1 booking per day, and you already have one for tomorrow.").
+- **Time between bookings** — `ElementType::buffer(15)` keeps 15 minutes free before and after every booking of that type. The schedule bar shows it as a lighter band, and free slots start after it.
+- **Who can book a place** — `ElementType::bookableBy(fn ($user, $record) => …)` decides per place who may book it (`true`, `false` or a reason). Others see it as unavailable with the reason; with `hidden: true` they do not see it at all.
+- **Assigned places** — `ElementType::assignedTo('user_id')` gives a place to one person. Others see it as **Assigned**; the owner can let others book it on a day they are away ("Let others book it for today") and take it back while nobody has booked it.
+- **Bookings that need approval** — `BookingSource::requiresApproval(condition:, column:, reasonColumn:, approvers:, expireAfterHours:)` turns new bookings into requests that hold the place until someone approves or declines them in the side panel. Dispatches `BookingRequested`, `BookingApproved` and `BookingDeclined`; the confirmation email is sent on approval. Needs an `approval_status` column on your booking table (see the README).
+
 ## [1.11.0] - 2026-12-01
 
 ### Added

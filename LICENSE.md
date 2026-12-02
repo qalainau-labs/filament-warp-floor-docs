@@ -1,9 +1,10 @@
 # Commercial License Agreement
 
 The Warp plugins for Filament published by qalainau (Warp Table, Warp Repeater, Warp Scheduler,
-Warp Sheet, Warp Pivot, Warp Quick Look and any later Warp plugin, each a `qalainau/filament-warp-*` package).
+Warp Sheet, Warp Pivot, Warp Quick Look and any later Warp plugin, each a `qalainau/filament-warp-*` package),
+and Warp Suite (`qalainau/filament-warp-suite`), one package that contains the Warp plugins listed in its README.
 This Agreement applies separately to each Warp plugin you purchase; that plugin is the "Software".
-A license for one Warp plugin does not grant any right to another.
+A license for one Warp plugin does not grant any right to another. For Warp Suite, see "Warp Suite" below.
 
 Copyright © qalainau. All rights reserved.
 
@@ -34,6 +35,22 @@ Warp SaaS (`qalainau/filament-warp-saas`) is made for building SaaS applications
 Warp SaaS only, a Single Project license covers **one (1)** SaaS application, in all
 of that application's environments. Using Warp SaaS in more than one SaaS
 application requires an Unlimited Projects license.
+
+### Warp Suite
+
+If you purchase Warp Suite, the "Software" is Warp Suite together with every Warp
+plugin it contains, and your license tier applies to all of them at once:
+
+- **Single Project** — every plugin in Warp Suite may be used in the same **one (1)**
+  project that is not a SaaS application.
+- **Unlimited Projects** — every plugin in Warp Suite may be used in an **unlimited**
+  number of projects, including SaaS applications.
+
+Warp plugins added to Warp Suite during your update period are included. When the update
+period ends, you keep the right to use the plugins and versions released before it ended.
+Warp SaaS is included only if the Warp Suite README lists it. You may use the plugins only
+through Warp Suite; taking a plugin out of Warp Suite to use it in a project your tier
+does not cover is not permitted.
 
 ## 2. Permitted Use
 

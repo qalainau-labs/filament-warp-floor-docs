@@ -45,7 +45,7 @@ class Theater extends FloorPage
 - [Why](#why) · [Features](#features) · [Requirements](#requirements) · [Installation](#installation) ([AI coding assistants](#ai-coding-assistants-laravel-boost))
 - [Usage](#usage): [Where to put a floor](#where-to-put-a-floor) · [Plans](#plans) ([Places in code](#places-in-code-seeders-and-tests)) · [Element types and kinds](#element-types-and-kinds) · [The size of place names](#the-size-of-place-names) · [Bookings and states](#bookings-and-states) · [Booking form](#booking-form) · [Choosing a place in a form](#choosing-a-place-in-a-form) · [One booking, several places](#one-booking-several-places)
 - Venues: [Seat maps](#seat-maps) ([View from the seat](#view-from-the-seat)) · [Shows](#shows) · [Price categories](#price-categories) ([Prices per show](#prices-per-show)) · [The basket](#the-basket) ([Holding seats](#holding-seats), [No single empty seats](#no-single-empty-seats)) · [Standing areas](#standing-areas) · [The box office](#the-box-office)
-- Workplaces: [The side panel](#the-side-panel) · [Who booked it](#who-booked-it) · [Check-in](#check-in) · [Favorites, features and search](#favorites-features-and-search) · [Repeat bookings](#repeat-bookings) · [Moving and cancelling bookings](#moving-and-cancelling-bookings)
+- Workplaces: [The side panel](#the-side-panel) · [Who booked it](#who-booked-it) · [Check-in](#check-in) · [Favorites, features and search](#favorites-features-and-search) · [Repeat bookings](#repeat-bookings) · [Moving and cancelling bookings](#moving-and-cancelling-bookings) · [Booking rules](#booking-rules) · [Time between bookings](#time-between-bookings) · [Who can book a place](#who-can-book-a-place) · [Assigned places](#assigned-places) · [Bookings that need approval](#bookings-that-need-approval)
 - [Calling your places by their name](#calling-your-places-by-their-name) · [Your own content in the side panel](#your-own-content-in-the-side-panel) · [Menus and tooltips](#menus-and-tooltips) · [Editor](#editor) · [Templates](#templates) · [Venues and floors](#venues-and-floors) · [Usage report](#usage-report)
 - [Backgrounds and PDF floor plans](#backgrounds-and-pdf-floor-plans) · [Tenancy](#tenancy) ([Testing with tenancy](#testing-with-tenancy)) · [Help for your users](#help-for-your-users) · [Keyboard](#keyboard) · [Where places are on the screen](#where-places-are-on-the-screen-javascript) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
 
@@ -66,6 +66,7 @@ class Theater extends FloorPage
 - **View from the seat**: section or seat photos in tooltips and the basket, with an enlarged preview.
 
 - **Optional seat holds.** `holdSeats(10)` reserves basket seats for ten minutes, with a countdown and checks at checkout.
+- **Booking policies, all optional.** [Booking rules](#booking-rules) (per day, per week, how far ahead, cancellation deadline), [time between bookings](#time-between-bookings), [who can book a place](#who-can-book-a-place), [assigned places](#assigned-places) that their owners can free for a day, and [bookings that need approval](#bookings-that-need-approval).
 
 ![An office floor: desks with chairs and the initials of who booked them, and the side panel of a desk](https://raw.githubusercontent.com/qalainau-labs/filament-warp-floor-docs/main/art/office.png)
 
@@ -920,6 +921,132 @@ BookingSource::make(TableBooking::class)
 - When it returns `false`, nothing is saved and the side panel says "That one is too small for this booking." (the same words as for too few chairs). It is checked before the new place is checked for overlaps.
 - It is only used for moves. New bookings, walk-ins and the waitlist do not call it.
 - The chairs and capacity are checked before `canMoveTo()`, so you do not need to compare them yourself. A place without `chairs` or `capacity` takes any number of people.
+
+### Booking rules
+
+When desks or parking bays are scarce, one person can take them all a week in advance. `bookingRules()` limits how many bookings a person may hold, how far ahead they may book and until when they may cancel. Nothing is limited until you call it.
+
+```php
+use Illuminate\Contracts\Auth\Authenticatable;
+
+$floor
+    ->bookingRules(
+        maxPerDay: 1,                 // bookings per person on one day
+        maxPerWeek: 3,                // bookings per person in one week (Monday to Sunday)
+        maxDaysAhead: 14,             // book up to 14 days ahead (0 = today only)
+        cancelUntilHoursBefore: 2,    // no cancelling in the last 2 hours before the start
+        exemptWhen: fn (Authenticatable $user): bool => $user->is_admin,   // the front desk is not limited
+    )
+    ->elementTypes([
+        ElementType::make('desk')->model(Desk::class)->bookings(...),
+        // A type can change single rules: parking bays two a day, and no limit on how far ahead
+        ElementType::make('spot')->model(ParkingSpot::class)->bookingRules(maxPerDay: 2, maxDaysAhead: false)->bookings(...),
+    ]);
+```
+
+- **Arguments** — all optional. On `ElementType::bookingRules()` an argument you pass replaces the floor's value for that type, one you leave out keeps it, and `false` removes that rule for the type.
+- **Who counts as the person** — the booking source's [`owner()`](#who-booked-it) column: the value from the form when the form has that field, otherwise the signed-in user. `maxPerDay` and `maxPerWeek` need `owner()`; on sources without it they are ignored, while `maxDaysAhead` and `cancelUntilHoursBefore` still apply.
+- **What is counted** — the person's bookings of the same element type (one desk and one parking bay a day are counted separately), through the source's query, so `modifyQueryUsing()`, the tenant and released bookings are respected. Days and weeks follow the floor's [time zone](#bookings-and-states) and the day a booking starts.
+- **Where it is checked** — the booking form, booking several places, the basket (no seat is booked when one would break a rule), [repeat bookings](#repeat-bookings) (dates that break a rule are skipped and counted as skipped) and the [place picker](#choosing-a-place-in-a-form). The reason is shown in the notification: "You can have 1 booking per day, and you already have one for Thu 23 Oct."
+- **Cancelling** — after the deadline, **Cancel** disappears from the side panel and the upcoming bookings, and a cancel sent anyway is refused with "Bookings can't be cancelled less than 2 hours before they start."
+- **Not checked** — moving a booking (its day and the count do not change) and [walk-ins](#restaurants-walk-ins-and-the-waitlist), which staff seat at the door.
+- `exemptWhen` receives the signed-in user. Someone it returns `true` for is not limited by any of the rules.
+
+### Time between bookings
+
+Meeting rooms need tidying, restaurant tables need resetting, car bays need a few minutes between drivers. `buffer()` keeps that time free before and after every booking of an element type:
+
+```php
+ElementType::make('room')->kind(Kind::Room)->model(Room::class)->buffer(15)->bookings(...);
+```
+
+- A booking that ends at 12:00 leaves the room free from 12:15; a booking at 13:00 can be preceded by one that ends at 12:45. Bookings closer than that are refused as overlapping.
+- The buffer counts as taken time: on an [hourly](#bookings-and-states) floor, a room booked until 11:50 shows as partly booked from 12:00 to 13:00. The schedule bar in the side panel draws the buffer as a lighter band next to each booking, and clicking a free part of the bar starts after the buffer. The first free slot offered by the form starts after it too.
+- It does not apply to sources with `allowOverlap()` or `quantity()` (standing areas), where bookings share a place anyway.
+- `buffer(null)` (the default) keeps bookings back to back.
+
+### Who can book a place
+
+`neighborhood()` only colors and filters team areas. To decide who may book a place, give the element type `bookableBy()`. It receives the signed-in user (`null` for guests), the element and its record, by name or by type, and returns `true` to allow, `false` to refuse, or a string that says why:
+
+```php
+use Illuminate\Contracts\Auth\Authenticatable;
+use Qalainau\FilamentWarpFloor\Models\FloorElement;
+
+ElementType::make('desk')
+    ->model(Desk::class)
+    ->neighborhood('team')
+    ->bookableBy(fn (?Authenticatable $user, ?Desk $record): bool|string => $user?->team === $record?->team ?: __('Only the :team team can book this desk.', ['team' => $record?->team]));
+```
+
+- People who may not book a place see it as **unavailable** (gray), with the reason in the side panel and no Book button. The booking form, booking several places, the basket, repeat bookings, moving a booking there, walk-ins and the place picker all refuse it with the same reason. The reason is shown as text, not HTML.
+- `bookableBy(..., hidden: true)` hides those places from people who may not book them instead: they are left out of the plan, the search, the place picker and Who's in, and requests for them are refused as if they did not exist. People who [edit the plan](#editor) still see every place.
+- It runs for the places on screen whenever states are read, so keep it cheap: compare attributes you already have, or load what you need once (for example the user's teams) before returning the closure.
+- The booking model's policy (`create`) still decides as before; `bookableBy()` is checked in addition.
+
+### Assigned places
+
+Offices with both fixed and flexible desks give some desks to one person. `assignedTo()` names the owner of a place: a column of the place's record, an element property for places without a model, or a closure.
+
+```php
+ElementType::make('desk')
+    ->model(Desk::class)
+    ->assignedTo('user_id')                                   // or fn (Desk $record): ?int => $record->owner_id
+    ->assignedName(fn (User $user): string => $user->nickname) // optional; Filament's user name by default
+    ->bookings(...);
+```
+
+- An assigned place shows its owner's initials on the plan (unless the type has its own [`canvasLabel()`](#a-short-name-on-the-plan)) and is **Assigned** for everyone else, who cannot book it. Its owner sees it as theirs and may book it like any place. A place whose owner is `null` is an ordinary place.
+- **Letting others use it.** In the side panel the owner can press **Let others book it for Thu 23 Oct**. On that day the place is bookable by anyone, like an ordinary place. **I'm using it after all** takes the day back, as long as nobody has booked it yet ("Someone has already booked it for that day." otherwise). A booking over several days needs every one of them to be free.
+- The free days are stored in the `warp_floor_releases` table (one row per place and day, deleted with the place). Run `php artisan migrate` after updating.
+- The owner is the user key compared with the signed-in user's ID (or the booking's [`owner()`](#who-booked-it) value). Only the owner can free or take back a day.
+
+### Bookings that need approval
+
+A board room, a guest parking bay or equipment on loan may need someone to say yes first. `requiresApproval()` on the booking source turns new bookings into requests:
+
+```php
+use Illuminate\Contracts\Auth\Authenticatable;
+
+BookingSource::make(Reservation::class)
+    ->morph('bookable')
+    ->owner('user_id')
+    ->requiresApproval(
+        condition: fn (Reservation $booking): bool => $booking->people > 8,   // or true for every booking
+        column: 'approval_status',     // the default
+        reasonColumn: 'decline_reason', // optional
+        approvers: fn (Authenticatable $user, Reservation $booking): bool => $user->is_facility_manager,
+        expireAfterHours: 48,          // optional
+    );
+```
+
+Add the columns to your booking table (Floor does not create booking tables):
+
+```php
+$table->string('approval_status')->nullable();   // pending, approved or declined; null counts as approved
+$table->string('decline_reason')->nullable();
+```
+
+- **Requesting.** When `condition` is true (the default), the booking is saved as `pending` and the person sees "Request sent. It becomes a booking once it is approved." Otherwise it is saved as `approved`. The basket, booking several places and repeat bookings save their bookings the same way; walk-ins are always approved.
+- **While it waits** the place is held: nobody else can book that time, and the plan shows it as **Awaiting approval**.
+- **Approving and declining.** Approvers see the requests in the place's schedule in the side panel, with **Approve** and **Decline** (and an optional reason) on each row. Declining frees the place. `approvers` receives the signed-in user and the booking; without it, the booking policy's `approve` ability decides (`Gate::allows('approve', $booking)`).
+- **Events and emails.** `BookingRequested`, `BookingApproved` and `BookingDeclined` (with the approver and the reason) are dispatched, so you can notify people your own way. With [`confirmations()`](#confirmations-calendars-and-events) the confirmation email is sent when a request is approved, not when it is made.
+```php
+use Illuminate\Support\Facades\Event;
+use Qalainau\FilamentWarpFloor\Events\BookingApproved;
+use Qalainau\FilamentWarpFloor\Events\BookingDeclined;
+use Qalainau\FilamentWarpFloor\Events\BookingRequested;
+
+Event::listen(BookingRequested::class, function (BookingRequested $event): void {
+    // tell the approvers about $event->booking ($event->element, $event->source)
+});
+Event::listen(BookingDeclined::class, function (BookingDeclined $event): void {
+    // tell the person, with $event->reason (null when none was given) and $event->approver
+});
+```
+
+- **Expiry.** With `expireAfterHours`, a request still pending that many hours after it was created no longer holds the place and no longer appears in the side panel. Its row keeps `pending`; filter it out in your own lists with `BookingSource::isExpired()`.
+- Bookings that existed before you added `requiresApproval()` have `null` in the column and count as approved.
 
 ### Confirmations, calendars and events
 
