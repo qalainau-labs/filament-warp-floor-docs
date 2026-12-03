@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-03
+
+### Added
+
+- When Warp Audit is installed, saving the floor plan is recorded as one named operation (`warp-floor.save`) instead of many separate changes.
+
 ## [1.12.0] - 2026-12-03
 
 ### Added
