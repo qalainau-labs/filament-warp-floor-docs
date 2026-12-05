@@ -1652,24 +1652,6 @@ public function floor(Floor $floor): Floor
 
 The mouse wheel scrolls the page until the plan is clicked; then it moves the plan. Ctrl/Cmd + wheel or a pinch zooms at any time. On phones and tablets one finger scrolls the page and two fingers move and zoom the plan; a tap picks a place and a long press opens its menu. While zoomed in, the small map in the corner shows where you are; click or drag it to move. Screen readers get a list of the bookable places in reading order after the plan. On a plan with the side panel, Enter on a place in that list goes to the panel's main button. After "Move" on a booking (or "Seat" on a waiting party), the focus goes to the list. Pick the new place with the arrow keys and press Enter to move the booking there. Escape stops the move.
 
-**Show these keys to your users (opt-in).** Call `->warpShortcutHelp()` on the panel (in your `PanelProvider`).
-Then `?` opens a list of the keys that work on the current page, in the user's language, grouped by the Warp
-components on that page. It does nothing while someone is typing in a field, and Esc closes it.
-With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
-
-```php
-return $panel
-    // ...
-    ->warpShortcutHelp(); // or ->warpShortcutHelp(fn (): bool => auth()->user()->prefers_shortcuts)
-```
-
-Add your own keys to the list with two attributes on any element of the page (`Mod` is ⌘ on a Mac and Ctrl elsewhere,
-`/` separates alternatives):
-
-```blade
-<x-filament::button wire:click="save" data-warp-shortcut="Mod+S" data-warp-shortcut-label="{{ __('Save') }}">
-```
-
 ## Where places are on the screen (JavaScript)
 
 The plan is drawn on a canvas, so its places are not elements you can select in the page. For browser tests, guided tours and screen recordings, the floor tells you where each place is on the screen:
