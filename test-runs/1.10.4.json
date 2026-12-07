@@ -21,13 +21,7 @@
         "13"
     ],
     "databases": [
-        "SQLite 3.45.2",
-        "MySQL ",
-        "MySQL ",
-        "MariaDB ",
-        "MariaDB ",
-        "PostgreSQL ",
-        "PostgreSQL "
+        "SQLite 3.45.2"
     ],
     "lowest": null
 }
