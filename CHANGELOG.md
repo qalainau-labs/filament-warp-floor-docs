@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-11
+
+### Fixed
+
+- When the plugin's stylesheet does not reach the page (for example `php artisan filament:assets` was not run after an update), the floor plan no longer grows taller and taller while the page is open. The canvas now places itself, so the plan keeps its size and the browser no longer reports “ResizeObserver loop” errors hundreds of times.
+- Pages written right to left (`dir="rtl"`) no longer get a 10,000px horizontal scrollbar. The hidden element used to measure tabular digits sat off screen to the left, which counts as scrollable width in RTL.
+
 ## [1.15.0] - 2026-12-07
 
 ### Added
