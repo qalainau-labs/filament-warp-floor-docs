@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-12
+
+### Fixed
+
+- The usage report's CSV download no longer raises a PHP deprecation for every row on PHP 8.4 and later (`fputcsv()` was called without `$escape`). Large reports download faster and no longer fill the log, and a name with a backslash before a quote now reads back correctly.
+
 ## [1.15.1] - 2026-12-11
 
 ### Fixed
