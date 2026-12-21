@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-21
+
+### Fixed
+
+- Choosing a PDF floor plan as the background works again in browsers that are a little older (for example Chrome before 140 or Safari 18). Before, the page picker said “The PDF could not be opened.” because the bundled pdf.js used JavaScript features only the newest browsers have; the plugin now ships the pdf.js build that adds them.
+- On PHP 8.5, floor plans with walls, doors or other drawn shapes (elements without a type) no longer raise the deprecation “Using null as an array offset is deprecated” several times on every page load and save.
+
 ## [1.15.2] - 2026-12-12
 
 ### Fixed
