@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-22
+
+### Fixed
+
+- Floor plan backgrounds are checked more strictly. An SVG has to be a well-formed SVG document without active content, and the stored file is named after its contents instead of the uploaded name. PNG, JPG, GIF, WebP and SVG drawings exported by common tools are accepted as before.
+
 ## [1.15.3] - 2026-12-21
 
 ### Fixed

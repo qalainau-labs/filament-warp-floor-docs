@@ -1426,7 +1426,7 @@ It reads the plans, element types, bookings, business hours and time zone of tha
 
 ## Backgrounds and PDF floor plans
 
-Choose a PNG, JPG, GIF, WebP or SVG file, or a PDF: for a PDF the editor shows the pages, renders the one you pick to an image in the browser (with pdf.js, loaded only then) and uploads that. A plan without elements takes the size of the image (the long side capped at 2,400 units); a plan with elements keeps its width so the elements stay where they are. SVGs with scripts, event handlers or external references are refused. Draw walls, rooms and seats on top of the drawing.
+Choose a PNG, JPG, GIF, WebP or SVG file, or a PDF: for a PDF the editor shows the pages, renders the one you pick to an image in the browser (with pdf.js, loaded only then) and uploads that. A plan without elements takes the size of the image (the long side capped at 2,400 units); a plan with elements keeps its width so the elements stay where they are. SVGs with scripts, event handlers or external references are refused, and so are files that are not well-formed SVG. Draw walls, rooms and seats on top of the drawing.
 
 
 Livewire limits temporary uploads to 12 MB by default, below the 20 MB the floor accepts. To allow larger drawings, raise it in `config/livewire.php` (or in a service provider):
