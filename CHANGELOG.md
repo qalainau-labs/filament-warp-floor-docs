@@ -5,6 +5,21 @@ All notable changes to `qalainau/filament-warp-floor` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.16.0] - 2026-12-26
+
+### Security
+
+- A line break in a name or title can no longer add lines of its own to the calendar files (.ics).
+- An SVG background whose styles load a file from another address is refused. References inside the drawing and embedded images and fonts still work.
+- An SVG that is embedded in an SVG background is now checked in the same way as the background itself. Other embedded XML and HTML is refused.
+- An SVG background with so many elements or attributes that opening it would use too much memory is refused. A drawing with 100,000 paths of four attributes each still fits.
+
+### Changed
+
+- An SVG background with `@import` or a link to another address in its styles, such as a web font, can no longer be uploaded. Embed the font or convert the text to paths in your drawing tool.
+
 ## [1.15.5] - 2026-12-25
 
 ### Fixed
