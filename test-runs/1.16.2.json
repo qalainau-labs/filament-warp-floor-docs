@@ -1,0 +1,27 @@
+{
+    "version": "1.16.2",
+    "scope": "light",
+    "since": "v1.16.1（6651c0cd3）",
+    "browser": {
+        "scope": "changed",
+        "scripts": 5,
+        "total": 41,
+        "since": "1.16.1"
+    },
+    "tested_on": "2026-12-28",
+    "combinations": 2,
+    "passed": 2,
+    "tests": 817,
+    "php": [
+        "8.3",
+        "8.5"
+    ],
+    "laravel": [
+        "12",
+        "13"
+    ],
+    "databases": [
+        "SQLite 3.45.2"
+    ],
+    "lowest": null
+}

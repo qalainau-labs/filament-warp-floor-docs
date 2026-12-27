@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.2] - 2026-12-28
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- A floor chosen right after a day now shows “Who's in” for that day. Before, the list stayed on the day before. When that floor cannot be read, the day goes back to the one on the plan, so the buttons and the plan agree.
+
+## [1.16.1] - 2026-12-27
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Text typed in the editor’s side panel while a plan was being saved, such as a name, was lost when the answer arrived, or when the save failed and another element was selected. It is now kept and shown as an unsaved change.
+
 ## [1.16.0] - 2026-12-26
 
 ### Security
