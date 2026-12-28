@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.3] - 2026-12-28
+
+### Fixed
+
+- The usage page took more than 10 seconds, and could slow down the app for everyone, when one booking ran until a date far in the future, such as the year 9999. Only the days of the chosen period are now counted.
+- On a storage disk with `'throw' => false` (Laravel's default), a floor plan background that could not be saved still replaced the old one, so the plan showed no image and the old file was deleted. It now ends in an error and the old background stays.
+
 ## [1.16.2] - 2026-12-28
 
 Run `php artisan filament:assets` after this update.
