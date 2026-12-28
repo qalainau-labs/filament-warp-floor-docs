@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.4] - 2026-12-28
+
+### Fixed
+
+- In time zones where the clocks go forward at midnight, such as America/Santiago, Africa/Cairo and Asia/Beirut, a booking just after midnight no longer counts for the day before: in the daily limit, in the day shown in the panel and when an assigned place is taken back. An assigned place released for two days in a row is free for a booking over both, and the usage page counts the last day of the period and the right business hours.
+- In time zones where midnight comes twice when summer time ends, such as America/Havana and Atlantic/Azores, that day is now whole: it can be booked as many days ahead as you allow, its first hour is shown in the panel and counts for the daily limit, and a walk-in the evening before ends at the first midnight.
+
 ## [1.16.3] - 2026-12-28
 
 ### Fixed
