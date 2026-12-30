@@ -1,6 +1,6 @@
 # Warp Floor: test results
 
-Before each release is tagged, the test suite runs on the combinations of PHP, Laravel and database that the changes since the previous release can affect: every combination when database code, dependencies or the package setup changed, and fewer when only front-end files or non-database code changed. Each page says what ran and why. A version is released only when everything that ran passed.
+Before each release is tagged, the test suite runs on the combinations of PHP, Laravel and database that the changes since the previous release can affect: every combination when database code or `composer.json` changed (except shared code that already passed every combination in another Warp plugin), and fewer otherwise. Each release record lists what ran; a version is released only when everything that ran passed.
 
 | Version | Tested | Combinations |
 | --- | --- | --- |
